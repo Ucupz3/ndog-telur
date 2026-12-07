@@ -2,10 +2,12 @@ import React from 'react';
 import { useIncubatorData } from './hooks/useIncubatorData';
 import MetricCard from './components/MetricCard';
 import HistoryTable from './components/HistoryTable';
-import { Thermometer, Droplets, Zap, Cpu, RefreshCw } from 'lucide-react';
+import ControlPanel from './components/ControlPanel';
+import { Thermometer, Droplets, Zap, Cpu, RefreshCw, Target, ShieldAlert, Gauge } from 'lucide-react';
 
 export default function App() {
-  const { latest, history, loading, error, refetch } = useIncubatorData(10000);
+  const { latest, history, config, loading, error, sending, refetch, sendCommand } =
+    useIncubatorData(10000);
 
   const getTempStatus = (temp) => {
     if (!temp) return { text: 'N/A', color: 'text-slate-400' };
@@ -24,7 +26,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans p-4 md:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
-        
+
         {/* Header */}
         <header className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div>
@@ -49,7 +51,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Metrics Grid */}
+        {/* Metrics sensor */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="Suhu Suasana"
@@ -68,7 +70,7 @@ export default function App() {
             colorClass="text-cyan-400"
           />
           <MetricCard
-            title="Daya Pemanas PWM"
+            title="Daya Pemanas"
             value={latest?.heat}
             unit="%"
             status={{ text: `Duty Cycle: ${latest?.heat ?? 0}%`, color: 'text-slate-400' }}
@@ -76,17 +78,53 @@ export default function App() {
             colorClass="text-emerald-400"
           />
           <MetricCard
-            title="Mode Kontrol"
-            value={latest?.mode || 'AUTO'}
+            title="Mode Aktif"
+            value={config?.mode || 'AUTO'}
             unit=""
             status={{ text: `Update: ${latest?.waktu || '--:--'}`, color: 'text-slate-400' }}
             icon={Cpu}
-            colorClass="text-sky-400"
+            colorClass={config?.mode === 'MANUAL' ? 'text-amber-400' : 'text-sky-400'}
           />
         </div>
 
-        {/* Historical Table */}
-        <HistoryTable history={history} />
+        {/* Metrics config (state yang dipakai ESP32) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <MetricCard
+            title="Target Suhu"
+            value={config?.target?.toFixed(1) ?? '--'}
+            unit="°C"
+            status={{ text: 'Setpoint PI controller', color: 'text-slate-400' }}
+            icon={Target}
+            colorClass="text-sky-400"
+          />
+          <MetricCard
+            title="Fail-Safe Maks"
+            value={config?.max_safe?.toFixed(1) ?? '--'}
+            unit="°C"
+            status={{ text: 'Pemanas OFF di atas batas', color: 'text-red-400' }}
+            icon={ShieldAlert}
+            colorClass="text-red-400"
+          />
+          <MetricCard
+            title="Daya Manual"
+            value={config?.manual_pct ?? '--'}
+            unit="%"
+            status={{ text: config?.mode === 'MANUAL' ? 'Aktif dipakai' : 'Standby (mode AUTO)', color: 'text-slate-400' }}
+            icon={Gauge}
+            colorClass="text-amber-400"
+          />
+        </div>
+
+        {/* Kontrol + Riwayat */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-1">
+            <ControlPanel config={config} sending={sending} onSend={sendCommand} />
+          </div>
+          <div className="lg:col-span-2">
+            <HistoryTable history={history} />
+          </div>
+        </div>
+
       </div>
     </div>
   );
