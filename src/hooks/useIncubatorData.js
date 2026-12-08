@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const GAS_URL = "https://script.google.com/macros/s/AKfycbytJj6CHW90TjbVDhPlbrF_93fZAS18Wy9A_qqxqUuyoP8RlhYK46W-X6trtIvETK4fZw/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzXvCaNRVCGKj4srHwqeq4LzzMhEC1FqpfR7_8P85QW_8HIVhI6y-O_J1Xm9PJrQhXgCg/exec";
 
 export function useIncubatorData(pollingIntervalMs = 10000) {
   const [data, setData] = useState({ latest: null, history: [], config: null });
